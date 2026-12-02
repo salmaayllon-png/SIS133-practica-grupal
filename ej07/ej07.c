@@ -30,7 +30,7 @@ void fecha_actual(char *texto) {
 // Hilo A: muestra la fecha en consola cada 2 s
 void *mostrar_fecha(void *arg) {
     char texto[64];
-    while (time(NULL) - inicio < DuRACION) {
+    while (time(NULL) - inicio < DURACION) {
         fecha_actual(texto);
         printf("[Consola] %s\n", texto);
         sleep(2);
