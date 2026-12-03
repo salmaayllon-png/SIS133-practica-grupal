@@ -1,0 +1,36 @@
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+int main() {
+    pid_t pid;
+
+    printf("Proceso 1\n");
+
+    pid = fork();
+
+    if (pid == 0) {
+        execlp("ls", "ls", "-l", NULL);
+        return 1;
+    }
+
+    pid = fork();
+
+    if (pid == 0) {
+        execlp("touch", "touch", "texto.txt", NULL);
+        return 1;
+    }
+
+    pid = fork();
+
+    if (pid == 0) {
+        execlp("sh", "sh", "-c", "cat *.c", NULL);
+        return 1;
+    }
+
+    while (wait(NULL) > 0);
+
+    printf("Todos los procesos finalizaron.\n");
+
+    return 0;
+}
