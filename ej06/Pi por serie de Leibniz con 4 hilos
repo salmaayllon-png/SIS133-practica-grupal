@@ -44,5 +44,4 @@ int main() {
 
     return 0;
 }
-EOF
-gcc ej06.c -o ej06 -pthread && ./ej06
+
