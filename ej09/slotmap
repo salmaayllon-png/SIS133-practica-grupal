@@ -1,0 +1,100 @@
+cat > ej09.cpp << 'EOF'
+#include <iostream>
+#include <vector>
+#include <optional>
+using namespace std;
+
+template <typename T>
+class SlotMap {
+    struct Slot {
+        optional<T> dato;
+        int generacion = 0;
+    };
+
+    vector<Slot> memoria;
+
+public:
+
+    int insert(T valor) {
+        for (int i = 0; i < memoria.size(); i++) {
+            if (!memoria[i].dato.has_value()) {
+                memoria[i].dato = valor;
+                return i;
+            }
+        }
+
+        Slot nuevo;
+        nuevo.dato = valor;
+        memoria.push_back(nuevo);
+
+        return memoria.size() - 1;
+    }
+
+    void erase(int posicion) {
+        if (posicion >= 0 && posicion < memoria.size()
+            && memoria[posicion].dato.has_value()) {
+
+            memoria[posicion].dato.reset();
+            memoria[posicion].generacion++;
+            cout << "Elemento eliminado.\n";
+        }
+    }
+
+    T* get(int posicion) {
+        if (posicion >= 0 && posicion < memoria.size()
+            && memoria[posicion].dato.has_value()) {
+            return &memoria[posicion].dato.value();
+        }
+
+        return nullptr;
+    }
+
+    void destroy() {
+        memoria.clear();
+        cout << "Memoria liberada.\n";
+    }
+
+    void visualizar() {
+        cout << "\n--- VISUALIZADOR DE MEMORIA ---\n";
+
+        for (int i = 0; i < memoria.size(); i++) {
+            if (memoria[i].dato.has_value()) {
+                cout << "\033[32m";
+                cout << "Slot " << i << ": OCUPADO";
+                cout << " (" << memoria[i].dato.value() << ")";
+            }
+            else {
+                cout << "\033[31m";
+                cout << "Slot " << i << ": LIBRE";
+            }
+
+            cout << "\033[0m\n";
+        }
+    }
+};
+
+int main() {
+    SlotMap<int> mapa;
+
+    int a = mapa.insert(10);
+    int b = mapa.insert(20);
+    int c = mapa.insert(30);
+
+    mapa.visualizar();
+
+    cout << "\nElemento obtenido: " << *mapa.get(b) << endl;
+
+    mapa.erase(b);
+
+    mapa.visualizar();
+
+    mapa.insert(40);
+
+    mapa.visualizar();
+
+    mapa.destroy();
+
+    return 0;
+}
+EOF
+g++ -std=c++17 ej09.cpp -o ej09 && ./ej09
